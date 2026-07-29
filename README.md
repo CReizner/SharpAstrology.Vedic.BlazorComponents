@@ -81,7 +81,7 @@ builder.Services.AddSingleton<SwissEphemeridesService>();
 }
 ```
 
-The grid is fixed. Pisces sits in the top left corner, the signs run clockwise and the centre stays empty. Every box carries its sign symbol in the background, the planets that stand in that sign and the numbers of the house cusps that fall into it. The box of the ascendant is marked by two diagonal lines. A chart without location information has no houses, then the numbers and the marker stay away.
+![Astro Chart](https://github.com/CReizner/SharpAstrology.Vedic/blob/main/.github_assets/vedic_chart.png)
 
 ## Which zodiac does the chart use?
 `ZodiacMode` decides. The default `VedicZodiacModes.Signs` takes the longitudes of the chart as they are, which is what a chart calculated with sidereal ephemerides needs. `VedicZodiacModes.Constellations` subtracts the ayanamsa of the chart, which is what a tropically calculated chart needs.
