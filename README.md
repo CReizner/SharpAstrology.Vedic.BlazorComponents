@@ -81,7 +81,7 @@ builder.Services.AddSingleton<SwissEphemeridesService>();
 }
 ```
 
-![Astro Chart](https://github.com/CReizner/SharpAstrology.Vedic/blob/main/.github_assets/vedic_chart.png)
+![Astro Chart](https://github.com/CReizner/SharpAstrology.Vedic.BlazorComponents/blob/main/.github_assets/vedic_chart.png)
 
 ## Which zodiac does the chart use?
 `ZodiacMode` decides. The default `VedicZodiacModes.Signs` takes the longitudes of the chart as they are, which is what a chart calculated with sidereal ephemerides needs. `VedicZodiacModes.Constellations` subtracts the ayanamsa of the chart, which is what a tropically calculated chart needs.
