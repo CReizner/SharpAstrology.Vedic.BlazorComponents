@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>SharpAstrology.BlazorComponents</RootNamespace>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <PackageId>SharpAstrology.Vedic.BlazorComponents</PackageId>
+        <PackageTags>Astrology</PackageTags>
+        <Version>0.1.0</Version>
+        <Authors>Christian Reizner</Authors>
+        <IsPackable>true</IsPackable>
+        <Description>
+            This package provides useful Blazor components to display information of an AstrologyChart class from the SharpAstrology.Base package in the charts of Vedic astrology.
+        </Description>
+        <RepositoryUrl>https://github.com/CReizner/SharpAstrology.Vedic.BlazorComponents</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/CReizner/SharpAstrology.Vedic.BlazorComponents</PackageProjectUrl>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="$(PackageReadmeFile)"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <SupportedPlatform Include="browser"/>
+    </ItemGroup>
+
+    <!-- These floors are only used in a clone of this repository alone, where the sibling
+         projects are missing. Packing from the full working copy takes the version of each
+         referenced project instead, so every floor is kept at the version that project
+         currently has. Both ways then produce the same dependencies. The API this package
+         needs is older, WholeSignHouseOf came with SharpAstrology.Vedic 0.2.0. -->
+    <PropertyGroup>
+        <SharpAstrologyVedicVersion>[0.3.0,)</SharpAstrologyVedicVersion>
+        <SharpAstrologySymbolsBlazorComponentsVersion>[0.1.0,)</SharpAstrologySymbolsBlazorComponentsVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="[8.0.0,)"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="Exists('..\SharpAstrology.Vedic\SharpAstrology.Vedic.csproj')">
+        <ProjectReference Include="..\SharpAstrology.Vedic\SharpAstrology.Vedic.csproj" />
+    </ItemGroup>
+
+    <ItemGroup Condition="!Exists('..\SharpAstrology.Vedic\SharpAstrology.Vedic.csproj')">
+        <PackageReference Include="SharpAstrology.Vedic" Version="$(SharpAstrologyVedicVersion)" />
+    </ItemGroup>
+
+    <ItemGroup Condition="Exists('..\SharpAstrology.Symbols.BlazorComponents\SharpAstrology.Symbols.BlazorComponents.csproj')">
+        <ProjectReference Include="..\SharpAstrology.Symbols.BlazorComponents\SharpAstrology.Symbols.BlazorComponents.csproj" />
+    </ItemGroup>
+
+    <ItemGroup Condition="!Exists('..\SharpAstrology.Symbols.BlazorComponents\SharpAstrology.Symbols.BlazorComponents.csproj')">
+        <PackageReference Include="SharpAstrology.Symbols.BlazorComponents" Version="$(SharpAstrologySymbolsBlazorComponentsVersion)" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Update="SouthIndianChart.razor.layout.cs">
+        <DependentUpon>SouthIndianChart.razor</DependentUpon>
+      </Compile>
+      <Compile Update="SouthIndianChart.razor.helperMethods.cs">
+        <DependentUpon>SouthIndianChart.razor</DependentUpon>
+      </Compile>
+    </ItemGroup>
+
+</Project>

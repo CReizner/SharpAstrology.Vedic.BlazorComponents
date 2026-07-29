@@ -1,0 +1,125 @@
+@using System.Globalization
+@using SharpAstrology.Enums
+
+@* One box of the grid. The box draws the sign symbol in its background, the planets
+   of the chart inside, the planets of the comparator chart outside and the house
+   numbers along its lower left diagonal. *@
+<svg x="@X" y="@Y" width="0.25" height="0.25" viewBox="0 0 1 1" overflow="visible">
+
+    @* fill="transparent" instead of fill="none", so the whole box answers a click.
+       A transparent fill paints nothing, the picture stays as it is. *@
+    <rect width="100%" height="100%" class="sign" stroke-width="0.01" fill="transparent"
+          @onclick="() => OnClickCallback.InvokeAsync(Sign)"/>
+
+    <ZodiacSymbol Sign="Sign"
+                  RelativeX="0.3" RelativeY="0.3" Width="0.4" Height="0.4"
+                  Color="@_signColor" Opacity="@StyleOptions.SignSymbolOpacity"/>
+
+    @foreach (var (index, entry) in ChartPlanets.Select((entry, index) => (index, entry)))
+    {
+        var place = _place(PlanetPlaces, index);
+        <svg stroke="@StyleOptions.ColorPlanets" fill="none" stroke-width="0.1" width="0.2" height="0.2"
+             viewBox="0 0 1 1.5" class="planet" x="@place.X" y="@place.Y"
+             @onclick="() => OnClickCallback.InvokeAsync(entry.Planet)">
+            <PlanetSymbol Planet="entry.Planet" Class="planet" Color="@StyleOptions.ColorPlanets"
+                          ShowRetrograde="entry.Retrograde"
+                          RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
+            @if (ShowDegrees)
+            {
+                @* The g is needed. Directly inside a code block Razor takes text for its
+                   own control element and stops the translation. *@
+                <g>
+                    <text x="0.5" y="1.5" stroke-width="0.01"
+                          style="fill: @StyleOptions.ColorText; font-size: 3%; text-anchor: middle;
+                                 letter-spacing: initial; pointer-events: none">
+                        @_degreeInSign(entry.Longitude)
+                    </text>
+                </g>
+            }
+        </svg>
+    }
+
+    @foreach (var (index, entry) in ComparatorPlanets.Select((entry, index) => (index, entry)))
+    {
+        var place = _place(ComparatorPlaces, index);
+        <svg stroke="@StyleOptions.ColorComparatorPlanets" fill="none" stroke-width="0.1" width="0.2" height="0.2"
+             viewBox="0 0 1 1.5" class="planet" x="@place.X" y="@place.Y"
+             @onclick="() => OnClickCallback.InvokeAsync(entry.Planet)">
+            <PlanetSymbol Planet="entry.Planet" Class="planet" Color="@StyleOptions.ColorComparatorPlanets"
+                          ShowRetrograde="entry.Retrograde"
+                          RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
+            @if (ShowDegrees)
+            {
+                @* The g is needed. Directly inside a code block Razor takes text for its
+                   own control element and stops the translation. *@
+                <g>
+                    <text x="0.5" y="1.5" stroke-width="0.01"
+                          style="fill: @StyleOptions.ColorText; font-size: 3%; text-anchor: middle;
+                                 letter-spacing: initial; pointer-events: none">
+                        @_degreeInSign(entry.Longitude)
+                    </text>
+                </g>
+            }
+        </svg>
+    }
+
+    @if (AscendantHouse is not null && ChartHouses.Contains(AscendantHouse.Value))
+    {
+        <line x1="0" y1="0.6" x2="0.4" y2="1" stroke="@StyleOptions.ColorGrid" stroke-width="0.01"/>
+        <line x1="0" y1="0.65" x2="0.35" y2="1" stroke="@StyleOptions.ColorGrid" stroke-width="0.01"/>
+    }
+
+    @foreach (var (index, house) in ChartHouses.Select((house, index) => (index, house)))
+    {
+        var place = _place(HousePlaces, index);
+        <svg stroke="@StyleOptions.ColorGrid" fill="none" width="0.1" height="0.1" viewBox="0 0 1 1" stroke-width="0.05"
+             class="house" x="@place.X" y="@place.Y"
+             @onclick="() => OnClickCallback.InvokeAsync(house)">
+            <text x="0.5" y="0.8"
+                  style="font-size: 6%; text-anchor: middle; letter-spacing: inherit;
+                         fill: @StyleOptions.ColorText; pointer-events: none">
+                @((int)house)
+            </text>
+        </svg>
+    }
+</svg>
+
+@code {
+    [EditorRequired][Parameter] public Zodiac Sign { get; set; }
+
+    /// <summary>The x coordinate of the box in the coordinates of the chart.</summary>
+    [EditorRequired][Parameter] public string X { get; set; } = "0";
+
+    /// <summary>The y coordinate of the box in the coordinates of the chart.</summary>
+    [EditorRequired][Parameter] public string Y { get; set; } = "0";
+
+    [Parameter] public IReadOnlyList<(Planets Planet, double Longitude, bool Retrograde)> ChartPlanets { get; set; } = [];
+    [Parameter] public IReadOnlyList<(Planets Planet, double Longitude, bool Retrograde)> ComparatorPlanets { get; set; } = [];
+    [Parameter] public IReadOnlyList<Houses> ChartHouses { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<(string X, string Y)> PlanetPlaces { get; set; } = [];
+    [Parameter] public IReadOnlyList<(string X, string Y)> ComparatorPlaces { get; set; } = [];
+    [Parameter] public IReadOnlyList<(string X, string Y)> HousePlaces { get; set; } = [];
+
+    /// <summary>The house the ascendant falls into, if the box should be able to mark it.</summary>
+    [Parameter] public Houses? AscendantHouse { get; set; }
+
+    [Parameter] public bool ShowDegrees { get; set; } = true;
+    [Parameter] public SouthIndianChartStyleOptions StyleOptions { get; set; } = new();
+    [Parameter] public EventCallback<Enum> OnClickCallback { get; set; }
+
+    private string _signColor => StyleOptions.SignColorMap.TryGetValue(Sign, out var color) ? color : "black";
+
+    private string _degreeInSign(double longitude) => (longitude % 30).ToString("F2", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// A place out of a table of places. More objects than places is unlikely for planets,
+    /// but three house cusps in one sign are normal with Placidus in high latitudes. The
+    /// remainder lets symbols pile up in the extreme case instead of ending the drawing
+    /// with an exception.
+    /// </summary>
+    private (string X, string Y) _place(IReadOnlyList<(string X, string Y)> places, int index)
+    {
+        return places.Count == 0 ? ("0", "0") : places[index % places.Count];
+    }
+}

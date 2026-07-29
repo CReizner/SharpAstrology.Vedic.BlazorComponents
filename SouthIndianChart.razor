@@ -1,0 +1,107 @@
+@using SharpAstrology.DataModels
+@using SharpAstrology.Enums
+@using SharpAstrology.BlazorComponents.SubComponents
+
+<style>
+    .sharp-astrology-south-indian-chart {
+        --sharp-astrology-planet-hover-color: @StyleOptions.HoverColorPlanets;
+    }
+    .sharp-astrology-south-indian-chart .planet:hover {
+        stroke: var(--sharp-astrology-planet-hover-color);
+    }
+</style>
+@{
+    @* The ascendant is the same for every box, so it is determined once per render. *@
+    var ascendant = _ascendantHouse();
+}
+<svg width="@Width" height="@Height" viewBox="@_viewBox"
+     stroke="@StyleOptions.ColorGrid" stroke-width="0.002"
+     class="sharp-astrology-south-indian-chart">
+    @foreach (var (x, y, sign) in _grid)
+    {
+        <_rashiBox Sign="sign" X="@S(x)" Y="@S(y)"
+                   ChartPlanets="_planetsIn(Chart, sign)"
+                   ComparatorPlanets="_comparatorPlanetsIn(sign)"
+                   ChartHouses="_housesIn(sign)"
+                   PlanetPlaces="_positionPlanets"
+                   ComparatorPlaces="_positionComparatorPlanets[sign]"
+                   HousePlaces="_positionHouses"
+                   AscendantHouse="ascendant"
+                   ShowDegrees="ShowDegrees"
+                   StyleOptions="StyleOptions"
+                   OnClickCallback="OnClickCallback"/>
+    }
+</svg>
+
+@code {
+
+    /// <summary>
+    /// The chart to be drawn.
+    /// </summary>
+    [EditorRequired][Parameter] public AstrologyChart Chart { get; set; } = null!;
+
+    /// <summary>
+    /// An optional second chart, for transits or for a second person. Its planets are drawn
+    /// outside of the boxes. <see cref="ShowComparator"/> has to be set as well.
+    /// </summary>
+    [Parameter] public AstrologyChart? ComparatorChart { get; set; }
+
+    /// <summary>
+    /// Draws the planets of <see cref="ComparatorChart"/> outside of the boxes and widens the
+    /// viewBox to make room for them.
+    /// </summary>
+    [Parameter] public bool ShowComparator { get; set; }
+
+    /// <summary>
+    /// The zodiac the chart is drawn against. A chart whose ephemerides already calculated
+    /// sidereally stays on <see cref="VedicZodiacModes.Signs"/>, a tropically calculated chart
+    /// needs <see cref="VedicZodiacModes.Constellations"/>. Which one applies cannot be read
+    /// from the chart, because a sidereal chart reports the same ayanamsa as a tropical one.
+    /// </summary>
+    [Parameter] public VedicZodiacModes ZodiacMode { get; set; } = VedicZodiacModes.Signs;
+
+    /// <summary>
+    /// Draws the house numbers and the ascendant marker. Without house data in the chart
+    /// nothing is drawn either way.
+    /// </summary>
+    [Parameter] public bool ShowHouses { get; set; } = true;
+
+    /// <summary>
+    /// Decides how the boxes are numbered. The default <see cref="VedicHouseNumberings.FromCusps"/>
+    /// draws every cusp in the box it falls into. A rashi chart with whole sign houses needs
+    /// <see cref="VedicHouseNumberings.WholeSignFromAscendant"/>, which counts the boxes from the
+    /// box of the ascendant instead of reading the cusps.
+    /// </summary>
+    [Parameter] public VedicHouseNumberings HouseNumbering { get; set; } = VedicHouseNumberings.FromCusps;
+
+    /// <summary>
+    /// Draws the degree inside the sign below every planet symbol.
+    /// </summary>
+    [Parameter] public bool ShowDegrees { get; set; } = true;
+
+    /// <summary>
+    /// The colors of the chart.
+    /// </summary>
+    [Parameter] public SouthIndianChartStyleOptions StyleOptions { get; set; } = new();
+
+    /// <summary>
+    /// The width of the chart, written as attribute of the root svg. An empty string is not
+    /// allowed, every browser reports it as an error in the console.
+    /// </summary>
+    [Parameter] public string Width { get; set; } = "100%";
+
+    /// <summary>
+    /// The height of the chart, written as attribute of the root svg. An empty string is not
+    /// allowed, every browser reports it as an error in the console.
+    /// </summary>
+    [Parameter] public string Height { get; set; } = "100%";
+
+    /// <summary>
+    /// Called with the object that was clicked. A planet hands over a <see cref="Planets"/>,
+    /// a box a <see cref="Zodiac"/> and a house number a <see cref="Houses"/>.
+    /// </summary>
+    [Parameter] public EventCallback<Enum> OnClickCallback { get; set; }
+
+    private string _viewBox => ShowComparator ? "-0.1 -0.1 1.2 1.2" : "0 0 1 1";
+
+}
