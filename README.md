@@ -18,7 +18,7 @@ ${\color{red}This \space package \space is \space still \space experimental. \sp
 | [SharpAstrology.West.BlazorComponents](https://github.com/CReizner/SharpAstrology.West.BlazorComponents)               | Western astrology charts as Blazor components          |   MIT    |
 | [SharpAstrology.WebApp](https://github.com/CReizner/SharpAstrology.WebApp)                                             | Blazor Server app built on the SharpAstrology packages | AGPL-3.0 |
 
-# Install
+## Install
 ```dotnet add package SharpAstrology.Vedic.BlazorComponents```
 
 This package depends on SharpAstrology.Vedic and on SharpAstrology.Symbols.BlazorComponents. Here is the dependency graph.
@@ -34,8 +34,8 @@ flowchart LR
 
 The components live in the namespace `SharpAstrology.BlazorComponents`, the same namespace SharpAstrology.West.BlazorComponents uses. Both packages can be used side by side without an alias.
 
-# Examples
-## Setup
+## Examples
+### Setup
 All examples use the [SharpAstrology.SwissEph](https://github.com/CReizner/SharpAstrology.SwissEph) package.
 
 ```dotnet add package SharpAstrology.SwissEph```
@@ -58,6 +58,7 @@ builder.Services.AddSingleton<SwissEphemeridesService>();
 ## How can I display a south indian chart?
 ```razor
 @using SharpAstrology.DataModels
+@using SharpAstrology.Enums
 @using SharpAstrology.Ephemerides
 @using SharpAstrology.BlazorComponents
 @rendermode InteractiveServer
@@ -75,8 +76,9 @@ builder.Services.AddSingleton<SwissEphemeridesService>();
 
     protected override void OnInitialized()
     {
-        using var eph = EphService.CreateContext();
-        chart = new AstrologyChart(new DateTime(1988, 9, 4, 1, 15, 0, DateTimeKind.Utc), eph, 51.0, 11.0);
+        using var eph = EphService.CreateContext(Ayanamsas.Lahiri);
+        chart = new AstrologyChart(new DateTime(1988, 9, 4, 1, 15, 0, DateTimeKind.Utc), eph,
+            51.0, 11.0, mode: EphCalculationMode.Sidereal);
     }
 }
 ```
@@ -84,40 +86,20 @@ builder.Services.AddSingleton<SwissEphemeridesService>();
 ![Astro Chart](https://github.com/CReizner/SharpAstrology.Vedic.BlazorComponents/blob/main/.github_assets/vedic_chart.png)
 
 ## Which zodiac does the chart use?
-`ZodiacMode` decides. The default `VedicZodiacModes.Signs` takes the longitudes of the chart as they are, which is what a chart calculated with sidereal ephemerides needs. `VedicZodiacModes.Constellations` subtracts the ayanamsa of the chart, which is what a tropically calculated chart needs.
+The one the chart was calculated in. The component has no zodiac of its own. An `AstrologyChart`
+stands in exactly one zodiac, `chart.CalculationMode` says which one, and the component draws the
+longitudes as they are.
 
-Which of the two applies cannot be read from the chart. A sidereal chart reports the same ayanamsa as a tropical one.
-
-```razor
-<SouthIndianChart Chart="chart" ZodiacMode="VedicZodiacModes.Constellations"/>
-```
-
-## Which house numbers does the chart show?
-`HouseNumbering` decides. The default `VedicHouseNumberings.FromCusps` draws every house cusp in
-the box its longitude falls into. A box can then carry several numbers or none. That is the right
-picture for a house system that does not follow the sign boundaries, like Placidus.
-
-A rashi chart needs `VedicHouseNumberings.WholeSignFromAscendant`. It counts the boxes from the box
-of the ascendant, so every box carries exactly one number, and the cusps of the chart are not read.
-
-```razor
-<SouthIndianChart Chart="chart"
-                  ZodiacMode="VedicZodiacModes.Constellations"
-                  HouseNumbering="VedicHouseNumberings.WholeSignFromAscendant"/>
-```
-
-The second mode is not a matter of taste. A whole sign house is defined over sign boundaries, and
-a chart calculated tropically has its first cusp on the boundary of a tropical sign. Subtract the
-ayanamsa for the display and that longitude is no boundary any more. With `FromCusps` all twelve
-numbers then sit one box off, together with the ascendant marker. That happens whenever the
-tropical ascendant stands further into its sign than the ayanamsa, which is about a fifth of all
-birth times with Lahiri.
+Vedic astrology works in the constellations, so a rashi chart is built with
+`EphCalculationMode.Sidereal`, as in the example above. The ayanamsa of the ephemerides says where
+Aries begins, and `CreateContext` takes the one you want. A tropically calculated chart is allowed as well. A transit chart has to stand in the same zodiac as the chart.
 
 ## How can I display a chart with transits?
 The planets of the second chart are drawn outside of the boxes. `ShowComparator` widens the viewBox to make room for them.
 
 ```razor
 @using SharpAstrology.DataModels
+@using SharpAstrology.Enums
 @using SharpAstrology.Ephemerides
 @using SharpAstrology.BlazorComponents
 @rendermode InteractiveServer
@@ -139,15 +121,19 @@ The planets of the second chart are drawn outside of the boxes. `ShowComparator`
 
     protected override void OnInitialized()
     {
-        using var eph = EphService.CreateContext();
-        chart = new AstrologyChart(new DateTime(1988, 9, 4, 1, 15, 0, DateTimeKind.Utc), eph, 51.0, 11.0);
-        transits = new AstrologyChart(DateTime.UtcNow, eph);
+        using var eph = EphService.CreateContext(Ayanamsas.Lahiri);
+        chart = new AstrologyChart(new DateTime(1988, 9, 4, 1, 15, 0, DateTimeKind.Utc), eph,
+            51.0, 11.0, mode: EphCalculationMode.Sidereal);
+        transits = new AstrologyChart(DateTime.UtcNow, eph, mode: EphCalculationMode.Sidereal);
     }
 }
 ```
 
+Both charts have to stand in the same zodiac, so the mode is given twice.
+
 `OnClickCallback` reports what was clicked. A planet hands over a `Planets`, a box a `Zodiac` and a house number a `Houses`.
 
+<!--
 ## Can I change the colors?
 `StyleOptions` takes a `SouthIndianChartStyleOptions`. It holds the color of the sign symbol per sign, its opacity, the color of the planets, the color of the comparator planets, the color of the grid, the color of the numbers and the color a planet takes while the pointer rests on it.
 
@@ -163,3 +149,4 @@ The planets of the second chart are drawn outside of the boxes. `ShowComparator`
     };
 }
 ```
+-->

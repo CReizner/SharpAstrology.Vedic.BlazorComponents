@@ -10,7 +10,8 @@
     <PropertyGroup>
         <PackageId>SharpAstrology.Vedic.BlazorComponents</PackageId>
         <PackageTags>Astrology</PackageTags>
-        <Version>0.1.0</Version>
+        <Version>0.2.0</Version>
+        <PackageReleaseNotes>0.2.0: Breaking. The parameter ZodiacMode and the enum VedicZodiacModes are gone. The component draws the chart in the zodiac the chart was calculated in, so a rashi chart is built with EphCalculationMode.Sidereal. Before, the component subtracted the ayanamsa itself, which was a second source of truth next to the chart and drew a sidereally calculated chart about 24 degrees off. A comparator chart in another zodiac than the chart is refused with an InvalidOperationException. The parameter HouseNumbering and the enum VedicHouseNumberings are gone as well. The house numbers of the chart come from the house system the chart was calculated with, so whoever wants the whole sign numbering builds the chart with HouseSystems.WholeSign. Its cusps now fall on the box boundaries in either zodiac, which is why the second numbering lost its reason to exist. The elements of the drawing carry data attributes naming what they stand for. Needs SharpAstrology.Base 0.14.0 through SharpAstrology.Vedic 0.4.0.</PackageReleaseNotes>
         <Authors>Christian Reizner</Authors>
         <IsPackable>true</IsPackable>
         <Description>
@@ -30,13 +31,8 @@
         <SupportedPlatform Include="browser"/>
     </ItemGroup>
 
-    <!-- These floors are only used in a clone of this repository alone, where the sibling
-         projects are missing. Packing from the full working copy takes the version of each
-         referenced project instead, so every floor is kept at the version that project
-         currently has. Both ways then produce the same dependencies. The API this package
-         needs is older, WholeSignHouseOf came with SharpAstrology.Vedic 0.2.0. -->
     <PropertyGroup>
-        <SharpAstrologyVedicVersion>[0.3.0,)</SharpAstrologyVedicVersion>
+        <SharpAstrologyVedicVersion>[0.4.0,)</SharpAstrologyVedicVersion>
         <SharpAstrologySymbolsBlazorComponentsVersion>[0.1.0,)</SharpAstrologySymbolsBlazorComponentsVersion>
     </PropertyGroup>
 

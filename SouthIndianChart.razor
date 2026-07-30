@@ -53,26 +53,10 @@
     [Parameter] public bool ShowComparator { get; set; }
 
     /// <summary>
-    /// The zodiac the chart is drawn against. A chart whose ephemerides already calculated
-    /// sidereally stays on <see cref="VedicZodiacModes.Signs"/>, a tropically calculated chart
-    /// needs <see cref="VedicZodiacModes.Constellations"/>. Which one applies cannot be read
-    /// from the chart, because a sidereal chart reports the same ayanamsa as a tropical one.
-    /// </summary>
-    [Parameter] public VedicZodiacModes ZodiacMode { get; set; } = VedicZodiacModes.Signs;
-
-    /// <summary>
     /// Draws the house numbers and the ascendant marker. Without house data in the chart
     /// nothing is drawn either way.
     /// </summary>
     [Parameter] public bool ShowHouses { get; set; } = true;
-
-    /// <summary>
-    /// Decides how the boxes are numbered. The default <see cref="VedicHouseNumberings.FromCusps"/>
-    /// draws every cusp in the box it falls into. A rashi chart with whole sign houses needs
-    /// <see cref="VedicHouseNumberings.WholeSignFromAscendant"/>, which counts the boxes from the
-    /// box of the ascendant instead of reading the cusps.
-    /// </summary>
-    [Parameter] public VedicHouseNumberings HouseNumbering { get; set; } = VedicHouseNumberings.FromCusps;
 
     /// <summary>
     /// Draws the degree inside the sign below every planet symbol.
@@ -103,5 +87,21 @@
     [Parameter] public EventCallback<Enum> OnClickCallback { get; set; }
 
     private string _viewBox => ShowComparator ? "-0.1 -0.1 1.2 1.2" : "0 0 1 1";
+
+    protected override void OnParametersSet()
+    {
+        // Blazor sets the parameters in an arbitrary order and calls this method afterwards,
+        // so a check across two parameters belongs here and not in a setter.
+        if (Chart is null) throw new InvalidOperationException($"{nameof(Chart)} is required.");
+
+        if (ComparatorChart is not null && ComparatorChart.CalculationMode != Chart.CalculationMode)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(Chart)} was calculated as {Chart.CalculationMode} and "
+                + $"{nameof(ComparatorChart)} as {ComparatorChart.CalculationMode}. Both sets of "
+                + "planets are drawn into the same twelve boxes, so both charts have to stand in the "
+                + "same zodiac. Build them with the same EphCalculationMode.");
+        }
+    }
 
 }
