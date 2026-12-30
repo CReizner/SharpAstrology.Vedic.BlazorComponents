@@ -6,8 +6,13 @@
     .sharp-astrology-south-indian-chart {
         --sharp-astrology-planet-hover-color: @StyleOptions.HoverColorPlanets;
     }
-    .sharp-astrology-south-indian-chart .planet:hover {
+    @* The symbol inside brings a stroke of its own and the writing a fill, so the color of the
+       group alone does not reach them. *@
+    .sharp-astrology-south-indian-chart .planet:hover, .sharp-astrology-south-indian-chart .planet:hover svg {
         stroke: var(--sharp-astrology-planet-hover-color);
+    }
+    .sharp-astrology-south-indian-chart .planet:hover text {
+        fill: var(--sharp-astrology-planet-hover-color) !important;
     }
 </style>
 @{

@@ -16,6 +16,8 @@
         <svg stroke="@StyleOptions.ColorPlanets" fill="none" stroke-width="0.1" width="0.2" height="0.2"
              viewBox="0 0 1 1.5" class="planet" x="@place.X" y="@place.Y" data-planet="@entry.Planet"
              @onclick="() => OnClickCallback.InvokeAsync(entry.Planet)">
+            @* The strokes alone are too thin to point at. *@
+            <rect x="0" y="0.1" width="1" height="1" fill="transparent" stroke="none"/>
             <PlanetSymbol Planet="entry.Planet" Class="planet" Color="@StyleOptions.ColorPlanets"
                           ShowRetrograde="entry.Retrograde"
                           RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
@@ -39,6 +41,8 @@
         <svg stroke="@StyleOptions.ColorComparatorPlanets" fill="none" stroke-width="0.1" width="0.2" height="0.2"
              viewBox="0 0 1 1.5" class="planet" x="@place.X" y="@place.Y" data-comparator-planet="@entry.Planet"
              @onclick="() => _clickComparator(entry.Planet)">
+            @* The strokes alone are too thin to point at. *@
+            <rect x="0" y="0.1" width="1" height="1" fill="transparent" stroke="none"/>
             <PlanetSymbol Planet="entry.Planet" Class="planet" Color="@StyleOptions.ColorComparatorPlanets"
                           ShowRetrograde="entry.Retrograde"
                           RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
