@@ -29,7 +29,8 @@
                    AscendantHouse="ascendant"
                    ShowDegrees="ShowDegrees"
                    StyleOptions="StyleOptions"
-                   OnClickCallback="OnClickCallback"/>
+                   OnClickCallback="OnClickCallback"
+                   OnComparatorPlanetClick="OnComparatorPlanetClick"/>
     }
 </svg>
 
@@ -85,6 +86,12 @@
     /// a box a <see cref="Zodiac"/> and a house number a <see cref="Houses"/>.
     /// </summary>
     [Parameter] public EventCallback<Enum> OnClickCallback { get; set; }
+
+    /// <summary>
+    /// Called with the planet of the comparator chart that was clicked. Without it
+    /// <see cref="OnClickCallback"/> reports these planets too, and nothing tells the two charts apart.
+    /// </summary>
+    [Parameter] public EventCallback<Planets> OnComparatorPlanetClick { get; set; }
 
     private string _viewBox => ShowComparator ? "-0.1 -0.1 1.2 1.2" : "0 0 1 1";
 

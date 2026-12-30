@@ -38,9 +38,10 @@ public sealed class SouthIndianChartStyleOptions
     public string ColorPlanets { get; set; } = "black";
 
     /// <summary>
-    /// The color of the planets of the comparator chart.
+    /// The color of the planets of the comparator chart. The default is the one of the western charts
+    /// in SharpAstrology.West.BlazorComponents.
     /// </summary>
-    public string ColorComparatorPlanets { get; set; } = "green";
+    public string ColorComparatorPlanets { get; set; } = "#ff4081";
 
     /// <summary>
     /// The color of the grid lines and of the ascendant marker.

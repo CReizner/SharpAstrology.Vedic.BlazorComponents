@@ -1,4 +1,3 @@
-@using System.Globalization
 @using SharpAstrology.Enums
 
 
@@ -39,7 +38,7 @@
         var place = _place(ComparatorPlaces, index);
         <svg stroke="@StyleOptions.ColorComparatorPlanets" fill="none" stroke-width="0.1" width="0.2" height="0.2"
              viewBox="0 0 1 1.5" class="planet" x="@place.X" y="@place.Y" data-comparator-planet="@entry.Planet"
-             @onclick="() => OnClickCallback.InvokeAsync(entry.Planet)">
+             @onclick="() => _clickComparator(entry.Planet)">
             <PlanetSymbol Planet="entry.Planet" Class="planet" Color="@StyleOptions.ColorComparatorPlanets"
                           ShowRetrograde="entry.Retrograde"
                           RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
@@ -100,10 +99,23 @@
     [Parameter] public bool ShowDegrees { get; set; } = true;
     [Parameter] public SouthIndianChartStyleOptions StyleOptions { get; set; } = new();
     [Parameter] public EventCallback<Enum> OnClickCallback { get; set; }
+    [Parameter] public EventCallback<Planets> OnComparatorPlanetClick { get; set; }
 
     private string _signColor => StyleOptions.SignColorMap.TryGetValue(Sign, out var color) ? color : "black";
 
-    private string _degreeInSign(double longitude) => (longitude % 30).ToString("F2", CultureInfo.InvariantCulture);
+    private Task _clickComparator(Planets planet) => OnComparatorPlanetClick.HasDelegate
+        ? OnComparatorPlanetClick.InvokeAsync(planet)
+        : OnClickCallback.InvokeAsync(planet);
+
+    /// <summary>
+    /// Degrees and minutes within the sign, cut off and not rounded. A planet just before the end of
+    /// a sign would otherwise show the 30 degrees of the next one.
+    /// </summary>
+    private static string _degreeInSign(double longitude)
+    {
+        var minutes = (int)(longitude % 30 * 60);
+        return $"{minutes / 60}°{minutes % 60:00}'";
+    }
 
     private (string X, string Y) _place(IReadOnlyList<(string X, string Y)> places, int index)
     {

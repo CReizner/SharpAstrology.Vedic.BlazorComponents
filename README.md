@@ -132,6 +132,8 @@ The planets of the second chart are drawn outside of the boxes. `ShowComparator`
 Both charts have to stand in the same zodiac, so the mode is given twice.
 
 `OnClickCallback` reports what was clicked. A planet hands over a `Planets`, a box a `Zodiac` and a house number a `Houses`.
+Set `OnComparatorPlanetClick` to get the planets of the second chart separately. Without it `OnClickCallback` reports them too,
+and nothing tells the two charts apart.
 
 <!--
 ## Can I change the colors?
