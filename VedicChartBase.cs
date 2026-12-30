@@ -30,7 +30,8 @@ public abstract class VedicChartBase : ComponentBase
     /// <summary>
     /// Draws the planets of <see cref="ComparatorChart"/> as well. A south indian chart draws them
     /// outside of the boxes and widens the viewBox to make room for them. A north indian chart
-    /// draws them into the houses of <see cref="Chart"/>.
+    /// draws them into the houses of <see cref="Chart"/>. When the second chart was calculated for a
+    /// place, its ascendant stands among its planets.
     /// </summary>
     [Parameter] public bool ShowComparator { get; set; }
 
@@ -91,13 +92,24 @@ public abstract class VedicChartBase : ComponentBase
 
     protected static double _normalized(double longitude) => AstrologyUtility.NormalizeDegrees(longitude);
 
-    protected static IEnumerable<(Planets Planet, double Longitude, bool Retrograde)> _planetsOf(AstrologyChart? chart)
-        => chart is null
-            ? []
-            : chart.SupportedObjects.Select(planet => (
-                planet,
-                _normalized(chart.PositionOf(planet).Longitude),
-                chart.MotionOf(planet) == Motion.Retrograde));
+    protected static IEnumerable<(Planets? Planet, double Longitude, bool Retrograde)> _planetsOf(AstrologyChart chart)
+        => chart.SupportedObjects.Select(planet => (
+            (Planets?)planet,
+            _normalized(chart.PositionOf(planet).Longitude),
+            chart.MotionOf(planet) == Motion.Retrograde));
+
+    /// <summary>
+    /// The planets of the comparator chart and its ascendant, which is the entry without a planet. The
+    /// ascendant of <see cref="Chart"/> is not in <see cref="_planetsOf"/>, because the drawing itself shows it.
+    /// </summary>
+    protected IEnumerable<(Planets? Planet, double Longitude, bool Retrograde)> _comparatorEntries()
+    {
+        if (!ShowComparator || ComparatorChart is null) return [];
+        var planets = _planetsOf(ComparatorChart);
+        return ComparatorChart.HousePositions is { } houses
+            ? planets.Append((null, _normalized(houses.Cross[Cross.Asc]), false))
+            : planets;
+    }
 
     protected Dictionary<Houses, double> _houseCusps()
         => Chart.HousePositions!.HouseCusps

@@ -13,8 +13,8 @@
     @foreach (var (x, y, sign) in _grid)
     {
         <_rashiBox Sign="sign" X="@S(x)" Y="@S(y)"
-                   ChartPlanets="_planetsIn(Chart, sign)"
-                   ComparatorPlanets="_comparatorPlanetsIn(sign)"
+                   ChartPlanets="_in(sign, _planetsOf(Chart))"
+                   ComparatorPlanets="_in(sign, _comparatorEntries().Where(entry => ShowHouses || entry.Planet is not null))"
                    ChartHouses="_housesIn(sign)"
                    PlanetPlaces="_positionPlanets"
                    ComparatorPlaces="_positionComparatorPlanets[sign]"
@@ -29,7 +29,7 @@
 
 @code {
     /// <summary>
-    /// Draws the house numbers and the ascendant marker. Without house data in the chart
+    /// Draws the house numbers and the ascendants of both charts. Without house data in the chart
     /// nothing is drawn either way.
     /// </summary>
     [Parameter] public bool ShowHouses { get; set; } = true;

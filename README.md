@@ -150,6 +150,9 @@ Both charts have to stand in the same zodiac, so the mode is given twice.
 
 `OnClickCallback` reports what was clicked. A planet hands over a `Planets`, a sign a `Zodiac` and a house a `Houses`. The boxes of a south indian chart are the signs and its
 numbers the houses. In a north indian chart it is the other way round.
+A second chart that was calculated for a place also shows its ascendant, as `AC` among its planets and in their color. A
+transit without a place has none.
+
 Set `OnComparatorPlanetClick` to get the planets of the second chart separately. Without it `OnClickCallback` reports them too,
 and nothing tells the two charts apart.
 

@@ -58,8 +58,8 @@
     /// <summary>The y coordinate of the box in the coordinates of the chart.</summary>
     [EditorRequired][Parameter] public string Y { get; set; } = "0";
 
-    [Parameter] public IReadOnlyList<(Planets Planet, double Longitude, bool Retrograde)> ChartPlanets { get; set; } = [];
-    [Parameter] public IReadOnlyList<(Planets Planet, double Longitude, bool Retrograde)> ComparatorPlanets { get; set; } = [];
+    [Parameter] public IReadOnlyList<(Planets? Planet, double Longitude, bool Retrograde)> ChartPlanets { get; set; } = [];
+    [Parameter] public IReadOnlyList<(Planets? Planet, double Longitude, bool Retrograde)> ComparatorPlanets { get; set; } = [];
     [Parameter] public IReadOnlyList<Houses> ChartHouses { get; set; } = [];
 
     [Parameter] public IReadOnlyList<(string X, string Y)> PlanetPlaces { get; set; } = [];

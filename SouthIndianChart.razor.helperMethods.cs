@@ -1,4 +1,3 @@
-using SharpAstrology.DataModels;
 using SharpAstrology.Enums;
 using SharpAstrology.Utility;
 
@@ -9,16 +8,12 @@ namespace SharpAstrology.BlazorComponents;
 /// </summary>
 public partial class SouthIndianChart
 {
-    private static List<(Planets Planet, double Longitude, bool Retrograde)> _planetsIn(AstrologyChart? chart, Zodiac sign)
-        => _planetsOf(chart)
+    private static List<(Planets? Planet, double Longitude, bool Retrograde)> _in(Zodiac sign,
+        IEnumerable<(Planets? Planet, double Longitude, bool Retrograde)> entries)
+        => entries
             .Where(entry => AstrologyUtility.ZodiacSignOf(entry.Longitude) == sign)
             .OrderBy(entry => entry.Longitude)
             .ToList();
-
-    private List<(Planets Planet, double Longitude, bool Retrograde)> _comparatorPlanetsIn(Zodiac sign)
-    {
-        return ShowComparator ? _planetsIn(ComparatorChart, sign) : [];
-    }
 
     private List<Houses> _housesIn(Zodiac sign)
     {

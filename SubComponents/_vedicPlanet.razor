@@ -1,18 +1,30 @@
 @using SharpAstrology.Enums
 
 @* A planet with its degree. The symbol is one unit wide and the degree stands in the half unit below,
-   where it reaches a little beyond the symbol on both sides. *@
+   where it reaches a little beyond the symbol on both sides. Without a planet it is the ascendant of
+   the second chart. *@
 <svg stroke="@_color" fill="none" stroke-width="0.1" width="@Width" height="@Height"
-     viewBox="0 0 1 1.5" overflow="visible" class="planet" x="@X" y="@Y"
+     viewBox="0 0 1 1.5" overflow="visible" class="@(Planet is null ? "comparator-ascendant" : "planet")" x="@X" y="@Y"
      data-planet="@(OfComparator ? null : Planet)" data-comparator-planet="@(OfComparator ? Planet : null)"
      @onclick="_click">
     @* The strokes alone are too thin to point at. *@
     <rect x="0" y="0.1" width="1" height="1" fill="transparent" stroke="none"/>
-    <PlanetSymbol Planet="Planet" Class="planet" Color="@_color" ShowRetrograde="Retrograde"
-                  RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
+    @if (Planet is { } planet)
+    {
+        <PlanetSymbol Planet="planet" Class="planet" Color="@_color" ShowRetrograde="Retrograde"
+                      RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
+    }
+    else
+    {
+        <title>Ascendant @_degreeInSign(Longitude)</title>
+        <g>
+            <text x="0.5" y="0.86" stroke="none"
+                  style="fill: @_color; font-size: 0.7px; text-anchor: middle; letter-spacing: initial; cursor: default">AC</text>
+        </g>
+    }
     @if (ShowDegree)
     {
-        <g>
+        <g class="degree">
             <text x="0.5" y="1.5" stroke-width="0.01"
                   style="fill: @StyleOptions.ColorText; font-size: 3%; text-anchor: middle;
                          letter-spacing: initial; pointer-events: none">
@@ -23,7 +35,8 @@
 </svg>
 
 @code {
-    [EditorRequired][Parameter] public Planets Planet { get; set; }
+    /// <summary>The planet, or null for the ascendant.</summary>
+    [EditorRequired][Parameter] public Planets? Planet { get; set; }
     [EditorRequired][Parameter] public double Longitude { get; set; }
     [Parameter] public bool Retrograde { get; set; }
 
@@ -42,9 +55,10 @@
 
     private string _color => OfComparator ? StyleOptions.ColorComparatorPlanets : StyleOptions.ColorPlanets;
 
-    private Task _click() => OfComparator && OnComparatorPlanetClick.HasDelegate
-        ? OnComparatorPlanetClick.InvokeAsync(Planet)
-        : OnClickCallback.InvokeAsync(Planet);
+    // The ascendant reports nothing, because nobody could tell which of the two charts it belongs to.
+    private Task _click() => Planet is not { } planet ? Task.CompletedTask
+        : OfComparator && OnComparatorPlanetClick.HasDelegate ? OnComparatorPlanetClick.InvokeAsync(planet)
+        : OnClickCallback.InvokeAsync(planet);
 
     /// <summary>
     /// Degrees and minutes within the sign, cut off and not rounded. A planet just before the end of

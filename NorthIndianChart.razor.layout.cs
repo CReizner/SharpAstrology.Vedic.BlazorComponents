@@ -46,7 +46,7 @@ public partial class NorthIndianChart
 
     private sealed record Field(
         Houses House, Zodiac Sign, string Outline, (double X, double Y) Symbol, (double X, double Y) Number,
-        List<((Planets Planet, double Longitude, bool Retrograde) Entry, bool OfComparator, Place Place)> Planets);
+        List<((Planets? Planet, double Longitude, bool Retrograde) Entry, bool OfComparator, Place Place)> Planets);
 
     private Field[] _fields = [];
 
@@ -58,7 +58,7 @@ public partial class NorthIndianChart
             ? Enum.GetValues<Houses>().ToDictionary(house => house, house => 30.0 * ((int)house - 1))
             : _houseCusps();
         var planets = _planetsOf(Chart).Select(entry => (Entry: entry, OfComparator: false))
-            .Concat(_planetsOf(ShowComparator ? ComparatorChart : null).Select(entry => (Entry: entry, OfComparator: true)))
+            .Concat(_comparatorEntries().Select(entry => (Entry: entry, OfComparator: true)))
             .ToLookup(planet => AstrologyUtility.HouseOf(planet.Entry.Longitude, cusps));
 
         _fields = _centers.Select((center, index) =>
