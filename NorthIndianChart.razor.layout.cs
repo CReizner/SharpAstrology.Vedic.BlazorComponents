@@ -79,6 +79,12 @@ public partial class NorthIndianChart
         }).ToArray();
     }
 
+    /// <summary>
+    /// Puts something one unit wide in its place. The x and y of an embedded svg would be wrong here: Firefox
+    /// cuts them down to 1/60 of a unit, and the whole chart is one unit wide. A transform is exact in every browser.
+    /// </summary>
+    private static string _at(double x, double y, double size) => $"translate({S(x)} {S(y)}) scale({S(size)})";
+
     // Without houses the fields are nothing but signs.
     private Task _clickField(Field field)
         => Chart.HousePositions is null ? OnClickCallback.InvokeAsync(field.Sign) : OnClickCallback.InvokeAsync(field.House);

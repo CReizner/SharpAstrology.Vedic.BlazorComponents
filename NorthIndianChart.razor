@@ -12,25 +12,27 @@
         <polygon points="@field.Outline" class="house" fill="transparent" data-house="@((int)field.House)"
                  @onclick="() => _clickField(field)"/>
 
-        <ZodiacSymbol Sign="field.Sign" Width="@S(SymbolSize)" Height="@S(SymbolSize)"
-                      RelativeX="@S(field.Symbol.X)" RelativeY="@S(field.Symbol.Y)"
-                      Color="@signColor" Opacity="@StyleOptions.SignSymbolOpacity"/>
+        <g transform="@_at(field.Symbol.X, field.Symbol.Y, SymbolSize)">
+            <ZodiacSymbol Sign="field.Sign" Width="1" Height="1" Color="@signColor" Opacity="@StyleOptions.SignSymbolOpacity"/>
+        </g>
 
         @* The number of the sign, one for Aries. The houses need none, because their places are fixed. *@
-        <svg x="@S(field.Number.X)" y="@S(field.Number.Y)" width="@S(NumberSize)" height="@S(NumberSize)" viewBox="0 0 1 1"
-             stroke="@StyleOptions.ColorText" stroke-width="0.05" class="sign" data-sign="@field.Sign"
-             @onclick="() => OnClickCallback.InvokeAsync(field.Sign)">
+        <g transform="@_at(field.Number.X, field.Number.Y, NumberSize)"
+           stroke="@StyleOptions.ColorText" stroke-width="0.05" class="sign" data-sign="@field.Sign"
+           @onclick="() => OnClickCallback.InvokeAsync(field.Sign)">
             <rect width="1" height="1" fill="transparent" stroke="none"/>
             <text x="0.5" y="0.8" style="font-size: 5%; text-anchor: middle; letter-spacing: inherit;
                                          fill: @StyleOptions.ColorText; pointer-events: none">@((int)field.Sign + 1)</text>
-        </svg>
+        </g>
 
         @foreach (var (entry, ofComparator, place) in field.Planets)
         {
-            <_vedicPlanet Planet="entry.Planet" Longitude="entry.Longitude" Retrograde="entry.Retrograde" OfComparator="ofComparator"
-                          X="@S(place.X)" Y="@S(place.Y)" Width="@S(place.Size)" Height="@S(place.Size * 1.5)"
-                          ShowDegree="ShowDegrees" StyleOptions="StyleOptions"
-                          OnClickCallback="OnClickCallback" OnComparatorPlanetClick="OnComparatorPlanetClick"/>
+            <g transform="@_at(place.X, place.Y, place.Size)">
+                <_vedicPlanet Planet="entry.Planet" Longitude="entry.Longitude" Retrograde="entry.Retrograde" OfComparator="ofComparator"
+                              X="0" Y="0" Width="1" Height="1.5"
+                              ShowDegree="ShowDegrees" StyleOptions="StyleOptions"
+                              OnClickCallback="OnClickCallback" OnComparatorPlanetClick="OnComparatorPlanetClick"/>
+            </g>
         }
     }
 </svg>
