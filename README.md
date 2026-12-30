@@ -85,6 +85,22 @@ builder.Services.AddSingleton<SwissEphemeridesService>();
 
 ![Astro Chart](https://github.com/CReizner/SharpAstrology.Vedic.BlazorComponents/blob/main/.github_assets/vedic_chart.png)
 
+## How can I display a north indian chart?
+`NorthIndianChart` takes the same parameters. `VedicChart` draws either of the two, which helps if your users may choose.
+
+```razor
+<NorthIndianChart Chart="chart"/>
+
+<VedicChart Type="VedicChartTypes.NorthIndian" Chart="chart"/>
+```
+
+Here the houses have fixed places. The first house is the diamond at the top and the others follow counterclockwise. The number in a
+field names its sign, one for Aries and twelve for Pisces.
+
+The houses come from the house system of the chart. Build it with `HouseSystems.WholeSign` for a rashi chart. With any other system the
+planets stand in the houses between its cusps, and the number names the sign on the cusp. A chart without a birth place has no houses, so
+it is drawn with Aries in the first field.
+
 ## Which zodiac does the chart use?
 The one the chart was calculated in. The component has no zodiac of its own. An `AstrologyChart`
 stands in exactly one zodiac, `chart.CalculationMode` says which one, and the component draws the
@@ -95,7 +111,8 @@ Vedic astrology works in the constellations, so a rashi chart is built with
 Aries begins, and `CreateContext` takes the one you want. A tropically calculated chart is allowed as well. A transit chart has to stand in the same zodiac as the chart.
 
 ## How can I display a chart with transits?
-The planets of the second chart are drawn outside of the boxes. `ShowComparator` widens the viewBox to make room for them.
+A south indian chart draws the planets of the second chart outside of the boxes, and `ShowComparator` widens the viewBox to make room for them.
+A north indian chart draws them into the houses of the first chart, in a color of their own.
 
 ```razor
 @using SharpAstrology.DataModels
@@ -131,20 +148,21 @@ The planets of the second chart are drawn outside of the boxes. `ShowComparator`
 
 Both charts have to stand in the same zodiac, so the mode is given twice.
 
-`OnClickCallback` reports what was clicked. A planet hands over a `Planets`, a box a `Zodiac` and a house number a `Houses`.
+`OnClickCallback` reports what was clicked. A planet hands over a `Planets`, a sign a `Zodiac` and a house a `Houses`. The boxes of a south indian chart are the signs and its
+numbers the houses. In a north indian chart it is the other way round.
 Set `OnComparatorPlanetClick` to get the planets of the second chart separately. Without it `OnClickCallback` reports them too,
 and nothing tells the two charts apart.
 
 <!--
 ## Can I change the colors?
-`StyleOptions` takes a `SouthIndianChartStyleOptions`. It holds the color of the sign symbol per sign, its opacity, the color of the planets, the color of the comparator planets, the color of the grid, the color of the numbers and the color a planet takes while the pointer rests on it.
+`StyleOptions` takes a `VedicChartStyleOptions`. It holds the color of the sign symbol per sign, its opacity, the color of the planets, the color of the comparator planets, the color of the grid, the color of the numbers and the color a planet takes while the pointer rests on it.
 
 ```razor
 <SouthIndianChart Chart="chart" StyleOptions="options"/>
 
 @code
 {
-    private SouthIndianChartStyleOptions options = new()
+    private VedicChartStyleOptions options = new()
     {
         ColorPlanets = "#040E23",
         HoverColorPlanets = "cyan"

@@ -1,0 +1,35 @@
+@inherits VedicChartBase
+
+@* Draws a vedic chart in the way Type asks for. *@
+<DynamicComponent Type="_component" Parameters="_parameters" />
+
+@code {
+    private Type _component = typeof(SouthIndianChart);
+    private Dictionary<string, object> _parameters = new();
+
+    /// <summary>How the chart is drawn. The other parameters mean the same for every type.</summary>
+    [Parameter] public VedicChartTypes Type { get; set; } = VedicChartTypes.SouthIndian;
+
+    protected override void OnParametersSet()
+    {
+        // The drawn component checks the charts itself.
+        _parameters = new()
+        {
+            [nameof(Chart)] = Chart,
+            [nameof(ComparatorChart)] = ComparatorChart!,
+            [nameof(ShowComparator)] = ShowComparator,
+            [nameof(ShowDegrees)] = ShowDegrees,
+            [nameof(StyleOptions)] = StyleOptions,
+            [nameof(Width)] = Width,
+            [nameof(Height)] = Height,
+            [nameof(OnClickCallback)] = OnClickCallback,
+            [nameof(OnComparatorPlanetClick)] = OnComparatorPlanetClick
+        };
+        _component = Type switch
+        {
+            VedicChartTypes.SouthIndian => typeof(SouthIndianChart),
+            VedicChartTypes.NorthIndian => typeof(NorthIndianChart),
+            _ => throw new ArgumentOutOfRangeException(nameof(Type), Type, "There is no chart of this type.")
+        };
+    }
+}

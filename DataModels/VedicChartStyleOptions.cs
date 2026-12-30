@@ -3,12 +3,12 @@ using SharpAstrology.Enums;
 namespace SharpAstrology.BlazorComponents;
 
 /// <summary>
-/// The colors of a <see cref="SouthIndianChart"/>.
+/// The colors of a <see cref="VedicChart"/>, whichever type it is drawn in.
 /// </summary>
-public sealed class SouthIndianChartStyleOptions
+public sealed class VedicChartStyleOptions
 {
     /// <summary>
-    /// The color of the pale sign symbol in the background of a box.
+    /// The color of the pale sign symbol in the background of a field.
     /// The defaults follow the elements, fire is red, earth is green, air is dark goldenrod and water is blue.
     /// </summary>
     public Dictionary<Zodiac, string> SignColorMap { get; set; } = new()
@@ -28,7 +28,7 @@ public sealed class SouthIndianChartStyleOptions
     };
 
     /// <summary>
-    /// The opacity of the sign symbol in the background of a box.
+    /// The opacity of the sign symbol in the background of a field.
     /// </summary>
     public string SignSymbolOpacity { get; set; } = "0.2";
 
@@ -49,7 +49,7 @@ public sealed class SouthIndianChartStyleOptions
     public string ColorGrid { get; set; } = "black";
 
     /// <summary>
-    /// The color of the degree numbers and of the house numbers.
+    /// The color of the degrees and of the numbers in the fields.
     /// </summary>
     public string ColorText { get; set; } = "black";
 

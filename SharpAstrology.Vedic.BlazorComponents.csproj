@@ -11,7 +11,7 @@
         <PackageId>SharpAstrology.Vedic.BlazorComponents</PackageId>
         <PackageTags>Astrology</PackageTags>
         <Version>0.3.0</Version>
-        <PackageReleaseNotes>0.3.0: Target .NET 11 and Microsoft.AspNetCore.Components.Web 11.0.0. The degrees are written in degrees and minutes instead of decimals. The planets of the comparator chart are drawn in #ff4081 by default instead of green, as in the western charts. OnComparatorPlanetClick tells their clicks apart from those of the chart. 0.2.0: Breaking. The parameter ZodiacMode and the enum VedicZodiacModes are gone. The component draws the chart in the zodiac the chart was calculated in, so a rashi chart is built with EphCalculationMode.Sidereal. Before, the component subtracted the ayanamsa itself, which was a second source of truth next to the chart and drew a sidereally calculated chart about 24 degrees off. A comparator chart in another zodiac than the chart is refused with an InvalidOperationException. The parameter HouseNumbering and the enum VedicHouseNumberings are gone as well. The house numbers of the chart come from the house system the chart was calculated with, so whoever wants the whole sign numbering builds the chart with HouseSystems.WholeSign. Its cusps now fall on the box boundaries in either zodiac, which is why the second numbering lost its reason to exist. The elements of the drawing carry data attributes naming what they stand for. Needs SharpAstrology.Base 0.14.0 through SharpAstrology.Vedic 0.4.0.</PackageReleaseNotes>
+        <PackageReleaseNotes>0.3.0: Target .NET 11 and Microsoft.AspNetCore.Components.Web 11.0.0. The degrees are written in degrees and minutes instead of decimals. The planets of the comparator chart are drawn in #ff4081 by default instead of green, as in the western charts. OnComparatorPlanetClick tells their clicks apart from those of the chart. New are NorthIndianChart and VedicChart, which draws the type it is told. Breaking: SouthIndianChartStyleOptions is now called VedicChartStyleOptions, because both types use it. 0.2.0: Breaking. The parameter ZodiacMode and the enum VedicZodiacModes are gone. The component draws the chart in the zodiac the chart was calculated in, so a rashi chart is built with EphCalculationMode.Sidereal. Before, the component subtracted the ayanamsa itself, which was a second source of truth next to the chart and drew a sidereally calculated chart about 24 degrees off. A comparator chart in another zodiac than the chart is refused with an InvalidOperationException. The parameter HouseNumbering and the enum VedicHouseNumberings are gone as well. The house numbers of the chart come from the house system the chart was calculated with, so whoever wants the whole sign numbering builds the chart with HouseSystems.WholeSign. Its cusps now fall on the box boundaries in either zodiac, which is why the second numbering lost its reason to exist. The elements of the drawing carry data attributes naming what they stand for. Needs SharpAstrology.Base 0.14.0 through SharpAstrology.Vedic 0.4.0.</PackageReleaseNotes>
         <Authors>Christian Reizner</Authors>
         <IsPackable>true</IsPackable>
         <Description>
@@ -57,6 +57,9 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Compile Update="NorthIndianChart.razor.layout.cs">
+        <DependentUpon>NorthIndianChart.razor</DependentUpon>
+      </Compile>
       <Compile Update="SouthIndianChart.razor.layout.cs">
         <DependentUpon>SouthIndianChart.razor</DependentUpon>
       </Compile>

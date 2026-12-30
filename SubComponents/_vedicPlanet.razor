@@ -1,0 +1,58 @@
+@using SharpAstrology.Enums
+
+@* A planet with its degree. The symbol is one unit wide and the degree stands in the half unit below,
+   where it reaches a little beyond the symbol on both sides. *@
+<svg stroke="@_color" fill="none" stroke-width="0.1" width="@Width" height="@Height"
+     viewBox="0 0 1 1.5" overflow="visible" class="planet" x="@X" y="@Y"
+     data-planet="@(OfComparator ? null : Planet)" data-comparator-planet="@(OfComparator ? Planet : null)"
+     @onclick="_click">
+    @* The strokes alone are too thin to point at. *@
+    <rect x="0" y="0.1" width="1" height="1" fill="transparent" stroke="none"/>
+    <PlanetSymbol Planet="Planet" Class="planet" Color="@_color" ShowRetrograde="Retrograde"
+                  RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
+    @if (ShowDegree)
+    {
+        <g>
+            <text x="0.5" y="1.5" stroke-width="0.01"
+                  style="fill: @StyleOptions.ColorText; font-size: 3%; text-anchor: middle;
+                         letter-spacing: initial; pointer-events: none">
+                @_degreeInSign(Longitude)
+            </text>
+        </g>
+    }
+</svg>
+
+@code {
+    [EditorRequired][Parameter] public Planets Planet { get; set; }
+    [EditorRequired][Parameter] public double Longitude { get; set; }
+    [Parameter] public bool Retrograde { get; set; }
+
+    /// <summary>True for a planet of the second chart.</summary>
+    [Parameter] public bool OfComparator { get; set; }
+
+    [EditorRequired][Parameter] public string X { get; set; } = "0";
+    [EditorRequired][Parameter] public string Y { get; set; } = "0";
+    [EditorRequired][Parameter] public string Width { get; set; } = "1";
+    [EditorRequired][Parameter] public string Height { get; set; } = "1.5";
+
+    [Parameter] public bool ShowDegree { get; set; } = true;
+    [Parameter] public VedicChartStyleOptions StyleOptions { get; set; } = new();
+    [Parameter] public EventCallback<Enum> OnClickCallback { get; set; }
+    [Parameter] public EventCallback<Planets> OnComparatorPlanetClick { get; set; }
+
+    private string _color => OfComparator ? StyleOptions.ColorComparatorPlanets : StyleOptions.ColorPlanets;
+
+    private Task _click() => OfComparator && OnComparatorPlanetClick.HasDelegate
+        ? OnComparatorPlanetClick.InvokeAsync(Planet)
+        : OnClickCallback.InvokeAsync(Planet);
+
+    /// <summary>
+    /// Degrees and minutes within the sign, cut off and not rounded. A planet just before the end of
+    /// a sign would otherwise show the 30 degrees of the next one.
+    /// </summary>
+    private static string _degreeInSign(double longitude)
+    {
+        var minutes = (int)(longitude % 30 * 60);
+        return $"{minutes / 60}°{minutes % 60:00}'";
+    }
+}

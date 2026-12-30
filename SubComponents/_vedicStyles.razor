@@ -1,0 +1,11 @@
+@* The hover effect every vedic chart shares. The color comes from the svg of each chart. *@
+<style>
+    @* The symbol inside brings a stroke of its own and the writing a fill, so the color of the
+       group alone does not reach them. *@
+    .sharp-astrology-vedic-chart .planet:hover, .sharp-astrology-vedic-chart .planet:hover svg {
+        stroke: var(--sharp-astrology-planet-hover-color);
+    }
+    .sharp-astrology-vedic-chart .planet:hover text {
+        fill: var(--sharp-astrology-planet-hover-color) !important;
+    }
+</style>

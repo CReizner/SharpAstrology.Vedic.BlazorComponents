@@ -13,50 +13,19 @@
     @foreach (var (index, entry) in ChartPlanets.Select((entry, index) => (index, entry)))
     {
         var place = _place(PlanetPlaces, index);
-        <svg stroke="@StyleOptions.ColorPlanets" fill="none" stroke-width="0.1" width="0.2" height="0.2"
-             viewBox="0 0 1 1.5" class="planet" x="@place.X" y="@place.Y" data-planet="@entry.Planet"
-             @onclick="() => OnClickCallback.InvokeAsync(entry.Planet)">
-            @* The strokes alone are too thin to point at. *@
-            <rect x="0" y="0.1" width="1" height="1" fill="transparent" stroke="none"/>
-            <PlanetSymbol Planet="entry.Planet" Class="planet" Color="@StyleOptions.ColorPlanets"
-                          ShowRetrograde="entry.Retrograde"
-                          RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
-            @if (ShowDegrees)
-            {
-
-                <g>
-                    <text x="0.5" y="1.5" stroke-width="0.01"
-                          style="fill: @StyleOptions.ColorText; font-size: 3%; text-anchor: middle;
-                                 letter-spacing: initial; pointer-events: none">
-                        @_degreeInSign(entry.Longitude)
-                    </text>
-                </g>
-            }
-        </svg>
+        <_vedicPlanet Planet="entry.Planet" Longitude="entry.Longitude" Retrograde="entry.Retrograde"
+                      X="@place.X" Y="@place.Y" Width="0.2" Height="0.2"
+                      ShowDegree="ShowDegrees" StyleOptions="StyleOptions"
+                      OnClickCallback="OnClickCallback" OnComparatorPlanetClick="OnComparatorPlanetClick"/>
     }
 
     @foreach (var (index, entry) in ComparatorPlanets.Select((entry, index) => (index, entry)))
     {
         var place = _place(ComparatorPlaces, index);
-        <svg stroke="@StyleOptions.ColorComparatorPlanets" fill="none" stroke-width="0.1" width="0.2" height="0.2"
-             viewBox="0 0 1 1.5" class="planet" x="@place.X" y="@place.Y" data-comparator-planet="@entry.Planet"
-             @onclick="() => _clickComparator(entry.Planet)">
-            @* The strokes alone are too thin to point at. *@
-            <rect x="0" y="0.1" width="1" height="1" fill="transparent" stroke="none"/>
-            <PlanetSymbol Planet="entry.Planet" Class="planet" Color="@StyleOptions.ColorComparatorPlanets"
-                          ShowRetrograde="entry.Retrograde"
-                          RelativeX="0" RelativeY="0.1" Width="1" Height="1"/>
-            @if (ShowDegrees)
-            {
-                <g>
-                    <text x="0.5" y="1.5" stroke-width="0.01"
-                          style="fill: @StyleOptions.ColorText; font-size: 3%; text-anchor: middle;
-                                 letter-spacing: initial; pointer-events: none">
-                        @_degreeInSign(entry.Longitude)
-                    </text>
-                </g>
-            }
-        </svg>
+        <_vedicPlanet Planet="entry.Planet" Longitude="entry.Longitude" Retrograde="entry.Retrograde" OfComparator="true"
+                      X="@place.X" Y="@place.Y" Width="0.2" Height="0.2"
+                      ShowDegree="ShowDegrees" StyleOptions="StyleOptions"
+                      OnClickCallback="OnClickCallback" OnComparatorPlanetClick="OnComparatorPlanetClick"/>
     }
 
     @if (AscendantHouse is not null && ChartHouses.Contains(AscendantHouse.Value))
@@ -101,25 +70,11 @@
     [Parameter] public Houses? AscendantHouse { get; set; }
 
     [Parameter] public bool ShowDegrees { get; set; } = true;
-    [Parameter] public SouthIndianChartStyleOptions StyleOptions { get; set; } = new();
+    [Parameter] public VedicChartStyleOptions StyleOptions { get; set; } = new();
     [Parameter] public EventCallback<Enum> OnClickCallback { get; set; }
     [Parameter] public EventCallback<Planets> OnComparatorPlanetClick { get; set; }
 
     private string _signColor => StyleOptions.SignColorMap.TryGetValue(Sign, out var color) ? color : "black";
-
-    private Task _clickComparator(Planets planet) => OnComparatorPlanetClick.HasDelegate
-        ? OnComparatorPlanetClick.InvokeAsync(planet)
-        : OnClickCallback.InvokeAsync(planet);
-
-    /// <summary>
-    /// Degrees and minutes within the sign, cut off and not rounded. A planet just before the end of
-    /// a sign would otherwise show the 30 degrees of the next one.
-    /// </summary>
-    private static string _degreeInSign(double longitude)
-    {
-        var minutes = (int)(longitude % 30 * 60);
-        return $"{minutes / 60}°{minutes % 60:00}'";
-    }
 
     private (string X, string Y) _place(IReadOnlyList<(string X, string Y)> places, int index)
     {

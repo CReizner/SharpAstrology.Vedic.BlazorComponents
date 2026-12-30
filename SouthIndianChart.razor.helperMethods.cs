@@ -1,4 +1,3 @@
-using System.Globalization;
 using SharpAstrology.DataModels;
 using SharpAstrology.Enums;
 using SharpAstrology.Utility;
@@ -6,33 +5,15 @@ using SharpAstrology.Utility;
 namespace SharpAstrology.BlazorComponents;
 
 /// <summary>
-/// A south indian chart, drawn in the zodiac of the chart it is given.
+/// A south indian chart, drawn in the zodiac of the chart it is given. The boxes are the signs.
 /// </summary>
-/// <remarks>
-/// The component has no zodiac of its own. An <see cref="AstrologyChart"/> stands in exactly one
-/// zodiac and <see cref="AstrologyChart.CalculationMode"/> says which one, so the longitudes are
-/// drawn as they are. If you want a Vedic chart, you must enter <see cref="AstrologyChart"/> and 
-/// <see cref="EphCalculationMode.Sidereal"/>.
-/// </remarks>
 public partial class SouthIndianChart
 {
-    private string S(double value) => value.ToString(CultureInfo.InvariantCulture);
-
-    private static double _normalized(double longitude) => AstrologyUtility.NormalizeDegrees(longitude);
-
-
-    private List<(Planets Planet, double Longitude, bool Retrograde)> _planetsIn(AstrologyChart? chart, Zodiac sign)
-    {
-        if (chart is null) return [];
-        return chart.SupportedObjects
-            .Select(planet => (
-                Planet: planet,
-                Longitude: _normalized(chart.PositionOf(planet).Longitude),
-                Retrograde: chart.MotionOf(planet) == Motion.Retrograde))
+    private static List<(Planets Planet, double Longitude, bool Retrograde)> _planetsIn(AstrologyChart? chart, Zodiac sign)
+        => _planetsOf(chart)
             .Where(entry => AstrologyUtility.ZodiacSignOf(entry.Longitude) == sign)
             .OrderBy(entry => entry.Longitude)
             .ToList();
-    }
 
     private List<(Planets Planet, double Longitude, bool Retrograde)> _comparatorPlanetsIn(Zodiac sign)
     {
@@ -44,16 +25,10 @@ public partial class SouthIndianChart
         if (!ShowHouses || Chart.HousePositions is null) return [];
 
         return _houseCusps()
-            .Select(cusp => (House: cusp.Key, Longitude: _normalized(cusp.Value)))
-            .Where(entry => AstrologyUtility.ZodiacSignOf(entry.Longitude) == sign)
-            .OrderBy(entry => entry.Longitude)
-            .Select(entry => entry.House)
+            .Where(cusp => AstrologyUtility.ZodiacSignOf(cusp.Value) == sign)
+            .OrderBy(cusp => cusp.Value)
+            .Select(cusp => cusp.Key)
             .ToList();
-    }
-
-    private IEnumerable<KeyValuePair<Houses, double>> _houseCusps()
-    {
-        return Chart.HousePositions!.HouseCusps.Where(cusp => Enum.IsDefined(cusp.Key));
     }
 
     private Houses? _ascendantHouse()
@@ -61,6 +36,6 @@ public partial class SouthIndianChart
         if (!ShowHouses || Chart.HousePositions is null) return null;
         if (!Chart.HousePositions.Cross.TryGetValue(Cross.Asc, out var ascendant)) return null;
 
-        return AstrologyUtility.HouseOf(ascendant, _houseCusps().ToDictionary(cusp => cusp.Key, cusp => cusp.Value));
+        return AstrologyUtility.HouseOf(ascendant, _houseCusps());
     }
 }
